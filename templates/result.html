@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Result - Speech Project</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="nav-brand">Speech Project</div>
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/#tts-section">Text to Speech</a>
+        <a href="/#chat-section">AI Chatbot</a>
+    </nav>
+</header>
+
+<main>
+    <section class="tool-section">
+        <div class="container">
+            <h2>📝 Transcribed Text</h2>
+            <p class="result">{{ text }}</p>
+            <p style="margin-top: 1rem;">
+                <a href="/" class="primary-btn">⬅ Back to Home</a>
+            </p>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

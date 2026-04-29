@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Speech & Chatbot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="nav-brand">Speech Project</div>
+    <nav class="nav-links">
+        <a href="#hero">Home</a>
+        <a href="#tts-section">Text to Speech</a>
+        <a href="#chat-section">AI Chatbot</a>
+    </nav>
+</header>
+
+<main>
+    <section id="hero" class="hero">
+        <div class="hero-content">
+            <h1>Speech & Chatbot Playground</h1>
+            <p>Convert text into speech and chat with your offline AI assistant in one simple, clean web interface.</p>
+            <a href="#tts-section" class="primary-btn">Get Started</a>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <div class="feature-card">
+            <h3>🗣 Text to Speech</h3>
+            <p>Type anything and instantly hear it spoken back to you using gTTS.</p>
+        </div>
+        <div class="feature-card">
+            <h3>💬 Offline Chatbot</h3>
+            <p>Chat with a simple, privacy-friendly bot that runs directly in your app.</p>
+        </div>
+        <div class="feature-card">
+            <h3>⚙️ Built with Flask</h3>
+            <p>Lightweight Flask backend with a modern, responsive frontend.</p>
+        </div>
+    </section>
+
+    <section id="tts-section" class="tool-section">
+        <div class="container">
+            <h2>🗣️ Text to Speech</h2>
+            <p>Type text and hear it spoken aloud.</p>
+
+            <textarea id="textInput" rows="4" class="full-width-input" placeholder="Enter text here..."></textarea>
+            <button type="button" class="primary-btn" onclick="textToSpeech()">Convert Text to Speech</button>
+            <audio id="ttsAudio" controls></audio>
+        </div>
+    </section>
+
+    <section id="chat-section" class="tool-section">
+        <div class="container">
+            <h2>💬 AI Chatbot</h2>
+            <div id="chatWindow" class="chat-window">
+                <!-- Chat messages will appear here -->
+            </div>
+            <div class="chat-input-row">
+                <input id="chatInput" type="text" class="chat-input" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter'){sendChat();}">
+                <button type="button" class="primary-btn" onclick="sendChat()">Send</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+const chatHistory = [];
+
+async function textToSpeech() {
+    const text = document.getElementById('textInput').value.trim();
+    if (!text) {
+        alert('Please enter some text.');
+        return;
+    }
+
+    try {
+        const response = await fetch('/speak', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: new URLSearchParams({ text })
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            alert('Error generating speech: ' + errorText);
+            return;
+        }
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = document.getElementById('ttsAudio');
+        audio.src = url;
+        audio.play();
+    } catch (err) {
+        alert('Error calling text-to-speech endpoint.');
+        console.error(err);
+    }
+}
+
+function appendMessage(sender, text) {
+    const chatWindow = document.getElementById('chatWindow');
+    const div = document.createElement('div');
+    div.style.marginBottom = '8px';
+    div.innerHTML = `<strong>${sender}:</strong> ${text}`;
+    chatWindow.appendChild(div);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+async function sendChat() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    appendMessage('You', message);
+    input.value = '';
+
+    try {
+        const response = await fetch('/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                message,
+                history: chatHistory
+            })
+        });
+
+        const data = await response.json();
+        const reply = data.reply || 'No reply from AI.';
+        appendMessage('AI', reply);
+
+        chatHistory.push({ user: message, bot: reply });
+    } catch (err) {
+        console.error(err);
+        appendMessage('AI', 'Error calling chatbot endpoint.');
+    }
+}
+</script>
+
+</body>
+</html>
